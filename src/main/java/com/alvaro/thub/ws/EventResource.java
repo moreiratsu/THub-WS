@@ -1,7 +1,6 @@
 package com.alvaro.thub.ws;
 
 import java.util.Date;
-import org.apache.commons.lang3.time.DateUtils;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -14,11 +13,10 @@ import com.alvaro.thub.service.impl.EventServiceImpl;
 import com.alvaro.thub.utils.Results;
 
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
-
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
@@ -76,27 +74,69 @@ public class EventResource {
     		logger.error(se.getMessage(),se,id);
     		return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(id).build();
     	}
-    }
+    } // http://localhost:8080/thub-ws/api/event/1
     
     @GET
+    @Operation(
+    	    summary = "Buscar eventos",
+    	    description = "Busca eventos aplicando criterio de búsqueda."
+    	)
+    	@ApiResponses(value = {
+    	    @ApiResponse(
+    	        responseCode = "200",
+    	        description = "Búsqueda realizada. Puede devolver una lista vacía.",
+    	        content = @Content(
+    	            mediaType = "application/json",
+    	            schema = @Schema(implementation = Results.class)
+    	        )
+    	    ),
+    	    @ApiResponse(
+    	        responseCode = "400",
+    	        description = "Algún parámetro tiene un formato incorrecto.",
+    	        content = @Content
+    	    ),
+    	    @ApiResponse(
+    	        responseCode = "500",
+    	        description = "Error interno al buscar los eventos.",
+    	        content = @Content
+    	    )
+    	})
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getByCriteria(@QueryParam("id") Long id,
-    		@QueryParam("nombre")String nombre,
-    		@QueryParam("fecha-desde")Date fechaDesde,
-    		@QueryParam("fecha-hasta")Date fechaHasta,
-    		@QueryParam("estado")Long idEstado){
+    public Response getByCriteria(
+    		@QueryParam("id") Long id,
+    		@QueryParam("name")String name,
+    		@QueryParam("start-date")Date startDate,
+    		@QueryParam("end-date")Date endDate,
+    		@QueryParam("format") Long formatId,
+            @QueryParam("creator") Long creatorUserId,
+            @QueryParam("status") Long statusId,
+            @QueryParam("country") Long countryId,
+            @QueryParam("province") Long provinceId,
+            @QueryParam("locality") Long localityId,
+            @QueryParam("sport") Long sportId) {
     	
-    		EventCriteria ec = new EventCriteria();
+    		EventCriteria criterios = new EventCriteria();
+    		
+    		criterios.setId(id);
+    	    criterios.setName(name);
+    	    criterios.setStartDate(startDate);
+    	    criterios.setEndDate(endDate);
+    	    criterios.setFormatId(formatId);
+    	    criterios.setCreatorUserId(creatorUserId);
+    	    criterios.setStatusId(statusId);
+    	    criterios.setCountryId(countryId);
+    	    criterios.setProvinceId(provinceId);
+    	    criterios.setLocalityId(localityId);
+    	    criterios.setSportId(sportId);
+    	    
     		try {
-    			ec.setName(nombre);
-    			ec.setStartDate(fechaDesde==null?null:DateUtils.toLocalDateTime(fechaDesde));
-    			ec.setEndDate(fechaHasta==null?null:DateUtils.toLocalDateTime(fechaHasta));
-    			ec.setStatusId(idEstado);
-    			Results<EventDTO> results = eventService.findBy(ec, 1, Integer.MAX_VALUE);
-    			return Response.ok(results).build();
+    			Results<EventDTO> resultados = eventService.findBy(criterios, 1, Integer.MAX_VALUE);
+    			return Response.ok(resultados).build();
     		}catch(ServiceException se) {
-    			logger.error(se.getMessage(),se,ec);
+    			logger.error(se.getMessage(),se,criterios);
     			return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(id).build();
     		}
     }
+    // http://localhost:8080/thub-ws/api/event?nombre=liga
+    
 }

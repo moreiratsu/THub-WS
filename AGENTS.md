@@ -98,3 +98,13 @@ La API debe llamar a las interfaces de servicio del middleware (por ejemplo, `Ev
 - Se revisaron las firmas reales de EventService: create(Event, List<Long>), update(Event, List<Long>) y delete(Long). Crear y editar reciben deportes asociados además del evento; un body JSON compuesto (event + sportIds) permite enviarlos juntos.
 - Diseño explicado: POST /api/event crea y responde 201 con el evento; PUT /api/event/{id} actualiza y toma el ID de la ruta; DELETE /api/event/{id} borra y responde 204. Mantener autenticación/autorización del organizador como requisito antes de exponer escrituras.
 - Próximo paso de implementación guiada: crear el DTO de petición antes de escribir el POST. No se modificó código.
+
+### Revisión del estado de THub-WS (2026-12-01)
+- `EventResource` ya aplica el ID y los demás filtros a `EventCriteria`. Los GET reutilizan `EventService`, igual que `PublicEventServlet` en THub-Web-Maven. Las escrituras siguen en `PrivateEventServlet` en la web clásica.
+- Swagger UI está presente en `src/main/webapp/swagger-ui` y carga `../api/openapi.json`. Eclipse WTP configura `thub-ws` como raíz de contexto.
+- La búsqueda devuelve `Results<EventDTO>` con `page` y `total`, mientras OpenAPI declara un array de eventos. El recurso pide hasta `Integer.MAX_VALUE` resultados y quedan por verificar el formato de fechas aceptado y las respuestas ante parámetros inválidos.
+- Se actualizó este registro tras leer los tres proyectos. No se modificó código de aplicación, no se compiló y no se probó el despliegue.
+
+### Ejemplo de POST de eventos (2026-12-01)
+- Se revisó el borrador pegado. El cuerpo puede agrupar `Event` y `List<Long> sportIds` en un DTO de petición. El método delega en `EventService.create` y responde 201 con el evento y la cabecera `Location`.
+- La web clásica obtiene el creador del usuario autenticado y asigna el estado inicial en el servidor. El ejemplo se explicó sin aplicarlo al código.

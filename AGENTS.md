@@ -108,3 +108,22 @@ La API debe llamar a las interfaces de servicio del middleware (por ejemplo, `Ev
 ### Ejemplo de POST de eventos (2026-12-01)
 - Se revisó el borrador pegado. El cuerpo puede agrupar `Event` y `List<Long> sportIds` en un DTO de petición. El método delega en `EventService.create` y responde 201 con el evento y la cabecera `Location`.
 - La web clásica obtiene el creador del usuario autenticado y asigna el estado inicial en el servidor. El ejemplo se explicó sin aplicarlo al código.
+
+### Revisión de la estructura y el contenido (2026-12-02)
+- `EventResource` contiene dos GET, `POST /api/event/create` y `PUT /api/event/update`. Las escrituras reciben `Event` y delegan en `EventService` pasando `null` como lista de deportes.
+- La búsqueda devuelve `Results<EventDTO>` y Swagger declara un array. La edición devuelve un booleano y Swagger declara `EventDTO`.
+- Eclipse WTP configura `thub-ws` como raíz de contexto y despliega el middleware en `WEB-INF/lib`. Swagger UI carga `../api/openapi.json`. Git sigue algunos archivos de `target/` pese a la regla de exclusión.
+- Revisión estática. Sin cambios en el código de aplicación, compilación ni pruebas de despliegue.
+
+### Diagnóstico de create en EventResource (2026-12-02)
+- El POST enlaza el JSON directamente a `Event`. El servicio valida nombre, fechas y creador. `EventDAO.create` también requiere `formatId` y `statusId` porque los pasa a `setLong`.
+- `EventSportDAO` acepta una lista nula y omite las asociaciones. La web clásica sí pasa los deportes y completa el creador y el estado inicial antes de invocar el servicio.
+- El POST convierte todas las `ServiceException` en `400` y devuelve el objeto recibido. Sin el JSON y la causa del log de Tomcat queda pendiente identificar la excepción concreta. Sin cambios en el código de aplicación ni peticiones de escritura.
+
+### Propuesta de create con validación y deportes (2026-12-02)
+- Se propuso conservar `POST /api/event/create` y recibir un DTO con `event` y `sportIds`. Validar los campos obligatorios y el orden de las fechas antes de invocar el servicio. Responder `201` con `Location` al crear y `500` si el servicio falla.
+- Ejemplo para pruebas locales. Para publicar la escritura, resolver creador y estado inicial desde el servidor. Sin cambios en el código de aplicación.
+
+### Prueba del PUT de eventos (2026-12-02)
+- El PUT toma el ID del JSON y actualiza todos los campos del evento. Omitir los campos de ubicación escribe NULL.
+- `update(evento, null)` borra las asociaciones deportivas existentes si se actualiza la fila. Probar con el evento creado sin deportes. La respuesta 200 contiene un booleano.

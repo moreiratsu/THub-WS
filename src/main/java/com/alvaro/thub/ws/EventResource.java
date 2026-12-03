@@ -114,7 +114,7 @@ public class EventResource {
 	@Produces(MediaType.APPLICATION_JSON)
 	@Operation(summary = "Guarda un evento", description = "Guarda en persistencia un nuevo evento deportivo.")
 	@ApiResponses({
-			@ApiResponse(responseCode = "201", description = "Evento creado", content = @Content(schema = @Schema(implementation = EventDTO.class))),
+			@ApiResponse(responseCode = "200", description = "Evento creado", content = @Content(schema = @Schema(implementation = EventDTO.class))),
 			@ApiResponse(responseCode = "400", description = "Datos de entrada inválidos", content = @Content),
 			@ApiResponse(responseCode = "500", description = "Error interno al guardar el evento", content = @Content) })
 	public Response createEvent(Event evento) { // es mejor pasar el POJO
@@ -124,19 +124,30 @@ public class EventResource {
 			return Response.ok(nuevoEvento).build();
 		} catch (ServiceException se) {
 			logger.error(se.getMessage(), se, evento);
-			return Response.status(Response.Status.BAD_REQUEST).entity(evento).build();
+	        return Response.status(Response.Status.BAD_REQUEST).build();
 		}
-	}
+	} // http://localhost:8080/thub-ws/swagger-ui/#/default/createEvent
+	/*
+	 * {
+  "name": "Torneo de prueba x",
+  "startDate": "2026-12-10T10:00:00Z",
+  "endDate": "2026-12-10T18:00:00Z",
+  "formatId": 1,
+  "statusId": 1,
+  "creatorUserId": 1
+}
+	 */
 
 	@PUT
-	@Path("/create")
+	@Path("/update")
+	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(MediaType.APPLICATION_JSON)
-	@Operation(summary = "Guarda un evento", description = "Guarda en persistencia un nuevo evento deportivo.")
-	@RequestBody(description = "Datos del evento a crear", required = true, content = @Content(schema = @Schema(implementation = Event.class)))
+	@Operation(summary = "Actualiza un evento", description = "Actualiza un evento deportivo.")
+	@RequestBody(description = "Datos del evento a actualizar", required = true, content = @Content(schema = @Schema(implementation = Event.class)))
 	@ApiResponses({
-			@ApiResponse(responseCode = "201", description = "Evento creado", content = @Content(schema = @Schema(implementation = EventDTO.class))),
+			@ApiResponse(responseCode = "200", description = "Evento actualizdo", content = @Content(schema = @Schema(implementation = EventDTO.class))),
 			@ApiResponse(responseCode = "400", description = "Datos de entrada inválidos", content = @Content),
-			@ApiResponse(responseCode = "500", description = "Error interno al guardar el evento", content = @Content) })
+			@ApiResponse(responseCode = "500", description = "Error interno al actualizar el evento", content = @Content) })
 	public Response updateEvent(Event evento) {
 
 		try {
@@ -146,5 +157,16 @@ public class EventResource {
 			logger.error(se.getMessage(), se, evento);
 			return Response.status(Response.Status.BAD_REQUEST).entity(evento).build();
 		}
-	}
+	} // http://localhost:8080/thub-ws/swagger-ui/#/default/updateEvent
+	/*
+	 * {
+  "id": 23, aqui va el id del evento creado en el anterior
+  "name": "Torneo de prueba actualizado",
+  "startDate": "2026-12-10T10:00:00Z",
+  "endDate": "2026-12-10T18:00:00Z",
+  "formatId": 1,
+  "statusId": 1,
+  "creatorUserId": 1
+}
+	 */
 }

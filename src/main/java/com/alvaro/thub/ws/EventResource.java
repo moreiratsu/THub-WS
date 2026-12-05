@@ -22,6 +22,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.servers.Server;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
@@ -169,4 +170,49 @@ public class EventResource {
   "creatorUserId": 1
 }
 	 */
+	
+	@DELETE
+	@Path("/delete/{id}")
+	@Produces(MediaType.APPLICATION_JSON)
+	@Operation(
+		summary = "Elimina un evento deportivo",
+		description = "Elimina de forma permanente el evento deportivo identificado por su ID."
+	)
+	@ApiResponses({
+		@ApiResponse(
+			responseCode = "200",
+			description = "Resultado de la operación de eliminación (true si se eliminó, false si no existía)",
+			content = @Content(
+				mediaType = MediaType.APPLICATION_JSON,
+				schema = @Schema(implementation = Boolean.class, example = "true")
+			)
+		),
+		@ApiResponse(
+			responseCode = "400",
+			description = "El identificador proporcionado no tiene un formato válido",
+			content = @Content
+		),
+		@ApiResponse(
+			responseCode = "404",
+			description = "No se encontró ningún evento con el ID indicado",
+			content = @Content
+		),
+		@ApiResponse(
+			responseCode = "500",
+			description = "Error interno del servidor al eliminar el evento; devuelve el ID solicitado",
+			content = @Content(
+				mediaType = MediaType.APPLICATION_JSON,
+				schema = @Schema(implementation = Long.class, example = "101")
+			)
+		)
+	})
+	public Response deleteEvent(@PathParam("id") long id) {
+		try {
+			boolean deleted = eventService.delete(id);
+			return Response.ok(deleted).build();
+		} catch (ServiceException se) {
+			logger.error(se.getMessage(), se, id);
+			return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(id).build();
+		}
+	}
 }

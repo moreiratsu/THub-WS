@@ -127,3 +127,11 @@ La API debe llamar a las interfaces de servicio del middleware (por ejemplo, `Ev
 ### Prueba del PUT de eventos (2026-12-02)
 - El PUT toma el ID del JSON y actualiza todos los campos del evento. Omitir los campos de ubicación escribe NULL.
 - `update(evento, null)` borra las asociaciones deportivas existentes si se actualiza la fila. Probar con el evento creado sin deportes. La respuesta 200 contiene un booleano.
+
+### Presentación oral de inglés sobre THub (2026-12-04)
+- Se leyó el enunciado de la actividad JSP y Servlets y se revisaron las vistas y los controladores de THub-Web-Maven para preparar el guion en inglés. La búsqueda de eventos sirve de ejemplo del flujo MVC y las funciones de usuario y organizador se agrupan en una demostración.
+- Se revisó el código de forma estática. La demostración queda pendiente de ensayar en el navegador.
+
+### PDF ilustrado para la actividad de inglés (2026-12-04)
+- Se generaron un PDF en inglés de cuatro páginas y cuatro diagramas PNG sobre THub-Web. El documento cubre el contexto de negocio, MVC, el flujo de búsqueda y la gestión de eventos.
+- Se renderizaron y revisaron las cuatro páginas. No se modificó código de aplicación.
